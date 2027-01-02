@@ -34,8 +34,8 @@
   "dependencies": {
     "@fontsource-variable/public-sans": "^6.0.2",
     "@fontsource/zilla-slab": "^6.0.0",
-    "@handpenny/agent": "https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-agent-0.4.0.tgz",
-    "@handpenny/sdk": "https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-sdk-0.4.0.tgz",
+    "@handpenny/agent": "https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-agent-0.5.1.tgz",
+    "@handpenny/sdk": "https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-sdk-0.5.1.tgz",
     "@stellar/varial-sdk": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

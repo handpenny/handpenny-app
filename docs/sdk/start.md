@@ -7,7 +7,7 @@ The SDK seals limits, signs offers and strikes bargains. It works in Node.js 22.
 It is not on npm yet. Install it from a release:
 
 ```sh
-npm install https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-sdk-0.4.0.tgz
+npm install https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-sdk-0.5.1.tgz
 ```
 
 It brings `@stellar/stellar-sdk` with it, which you will need for keys.

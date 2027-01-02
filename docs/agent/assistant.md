@@ -13,7 +13,7 @@ Download a seat file from your mandate's page on [the site](https://handpenny.gi
       "command": "npx",
       "args": [
         "--yes",
-        "--package=https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-agent-0.4.0.tgz",
+        "--package=https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-agent-0.5.1.tgz",
         "handpenny",
         "mcp",
         "--seat",
@@ -27,7 +27,7 @@ Download a seat file from your mandate's page on [the site](https://handpenny.gi
 With Claude Code it is one line:
 
 ```sh
-claude mcp add handpenny -- npx --yes --package=https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-agent-0.4.0.tgz handpenny mcp --seat /full/path/to/buyer-42.json
+claude mcp add handpenny -- npx --yes --package=https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-agent-0.5.1.tgz handpenny mcp --seat /full/path/to/buyer-42.json
 ```
 
 Then ask it something like: *"Haggle for me with the agent at https://their-agent.example. Start low, and check with me before you take anything."*
