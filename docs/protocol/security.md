@@ -11,6 +11,8 @@
 | The price, percent and days that were struck | How much further you would have gone |
 | The buyer's allowance and balance | Offers that were not taken. Only the other side's agent sees those |
 
+If you use [the board](../guides/board.md), more is public, and the ledger's history keeps it after you take it down: the description of a notice, and the price, percent and days of an offer that you leave there. Your limits stay sealed.
+
 **Watch the allowance.** If you allow the contract to take 151 XLM, a seller can guess that your limit is near 150. Allow a round number far above it. The site allows the highest price the table can have, which says nothing.
 
 ## If your agent is hacked
@@ -45,6 +47,9 @@ Try it yourself: on [the home page](https://handpenny.github.io/handpenny-app/),
 | Use an old offer after the market moved | Offers run out, by default after about ten minutes |
 | Make an offer with slips that do not fit | Your agent checks the slips against the chain before it answers |
 | Bargain about other goods | Both mandates must name the same table, including the hash of the description |
+| Put a lie on the board | The contract only lists a mandate that could strike with yours, and your agent checks every offer. Nobody checks the words |
+| Put an address on the board that leads into your own network | Only `https://` addresses by name on the public internet are called, and redirects are not followed |
+| Make a token and call it XLM | The site and the command know the real XLM and USDC by their address, and say when it is another |
 | Say they delivered when they did not | You have the time to object. Use it |
 
 ## If your own computer is compromised
@@ -62,6 +67,8 @@ The app is only allowed to run scripts that come from the site itself.
 5. A mandate strikes one bargain at most.
 
 Each of these has tests. Random sequences of calls check 2 and 3, and every limit is tried one step too far.
+
+[The board](../contract/board.md) is a contract of its own that holds no money, so nothing it does can break these.
 
 There is no admin key. That protects you from us, and it also means that we cannot fix a mistake in a contract that is already deployed, or get your money out of it.
 

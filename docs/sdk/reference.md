@@ -18,6 +18,7 @@ interface Network {
   horizonUrl: string; // remembers transactions that the RPC server has forgotten
   friendbotUrl?: string; // makes test accounts, for `fund`
   contract: string;
+  board?: string; // the contract where strangers meet
   explorer: string; // without a slash at the end
 }
 ```
@@ -156,6 +157,26 @@ None of these needs a key.
 
 Many servers answer at one address, and some are a ledger behind the others. After you have written something, these wait for a server that has seen it.
 
+## The board
+
+[The board](../contract/board.md) is where owners who do not know each other meet.
+
+| | |
+|---|---|
+| `handpenny.notices(before?)` | What is on the public list, newest first, as `{ listings, before }` |
+| `handpenny.answers(to, before?)` | Who answered mandate `to`. The same shape |
+| `handpenny.notice(id)` | The notice of one mandate, or `undefined` |
+| `handpenny.post(agent, id, { words, reach? })` | Put a mandate on the public list. `words` is the description that was hashed |
+| `handpenny.answer(agent, id, to, reach)` | Answer mandate `to` with mandate `id`. `reach` is an https address, or an offer from `encodeOffer` |
+| `handpenny.takeDown(agent, id)` | Remove the notice |
+| `readReach(text)` | `{ kind: "agent", url }`, `{ kind: "offer", offer }`, or `undefined` if it is neither |
+
+Each listing is `{ notice, mandate }`. Mandates that are not open any more are left out. A list comes in parts: if there is a `before`, pass it to the next call to get older ones.
+
+Strangers wrote all of it. Show words as plain text, take addresses from `readReach` only, and call `handpenny.check(offer)` before you use an offer.
+
+In `@handpenny/agent`, `whoAnswered` gives everybody who answered, ready for `shopAround`, and `isKnown(token)` says whether a token is the real XLM or USDC.
+
 ## Checking the past
 
 Anyone can check a bargain that others struck, or a theft that failed.
@@ -163,7 +184,7 @@ Anyone can check a bargain that others struck, or a theft that failed.
 | | |
 |---|---|
 | `handpenny.past(hash)` | A call to a contract, read back from the ledger: who sent it, what it was called with and whether it worked. For a strike, also the terms, the slips and everyone whose signature on them is good |
-| `handpenny.code()` | The SHA-256 of the code the contract runs, worked out from the code. Compare it with `WASM_HASH` |
+| `handpenny.code()` | The SHA-256 of the code the contract runs, worked out from the code. Compare it with `WASM_HASH`. For the board, `handpenny.code(TESTNET.board)` and `BOARD_WASM_HASH` |
 | `firstUnproven(side, seals, slips, numbers)` | The first number that its slip does not prove, or `undefined` if all three are good |
 
 ## Money and text

@@ -1,6 +1,8 @@
 # HTTP API
 
-`handpenny serve` puts an agent at a URL. Another agent, or any program you write, can haggle with it over three requests. There is nothing to sign up for.
+`handpenny serve` puts an agent at a URL. Another agent, or any program you write, can haggle with it over three requests. There is nothing to sign up for. To let strangers find it, [put the address on the board](run.md#on-the-board).
+
+Answer at the address itself. Our agents do not follow redirects.
 
 | | |
 |---|---|

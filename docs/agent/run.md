@@ -3,14 +3,14 @@
 The agent is a command called `handpenny`. It needs [Node.js](https://nodejs.org) 22.18 or later. It is not on npm yet, so it is installed from a release:
 
 ```sh
-npm install --global https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-agent-0.4.0.tgz
+npm install --global https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-agent-0.5.1.tgz
 handpenny --help
 ```
 
 Or run it once without installing anything:
 
 ```sh
-npx --yes --package=https://github.com/handpenny/handpenny-agent/releases/download/v0.4.0/handpenny-agent-0.4.0.tgz handpenny demo
+npx --yes --package=https://github.com/handpenny/handpenny-agent/releases/download/v0.5.1/handpenny-agent-0.5.1.tgz handpenny demo
 ```
 
 ## See two of them haggle
@@ -87,6 +87,32 @@ handpenny haggle http://localhost:8787 http://localhost:8788 http://localhost:87
 
 An agent that is slow does not hold up the others. `--wait` says for how many seconds yours waits for it, and how long the others get to beat an offer that is good enough. It is 60 if you leave it out. [With several at once](haggling.md#with-several-at-once) says how it decides.
 
+## On the board
+
+[The board](../guides/board.md) is a contract where owners who do not know each other meet. This shows what is on it:
+
+```sh
+handpenny board
+```
+
+If others can reach your agent at an https address, it can put that on the board. Use a server of your own, or a tunnel to your computer, and say with `--at` where it ends up:
+
+```sh
+handpenny serve --seat seller-43.json --at https://chairs.example.com --answer 42
+```
+
+With `--answer`, only the owner of that mandate finds it on their list. Without it, the agent puts up a notice for everybody, with the description from the seat file. Everybody can read that from then on.
+
+The other side does not need your address any more. Without a URL, `haggle` goes to everybody who answered:
+
+```sh
+handpenny haggle --seat buyer-42.json
+```
+
+It also picks up the signed offers that others have left. It has one of them in hand from the start if it is good enough, and the agents that are online have to beat it.
+
+Everybody on that list is a stranger. Your agent does not call addresses inside your own network, does not follow redirects, and checks each offer before it counts.
+
 ## When it asks you for more
 
 `haggle` stops and asks at the keyboard. Paste a code from your mandate's page, or press Enter to say no:
@@ -114,9 +140,12 @@ Nobody needs a password for that. A code only works if it fits the seal on the c
 | `handpenny demo [--receipt <file>]` | Two agents haggle and strike a bargain on testnet, and a thief is turned away |
 | `handpenny verify [receipt]` | Check a demo against the ledger |
 | `handpenny seats [folder] [--sellers 3]` | Make testnet owners, and a seat file for each one's agent. Up to five sellers, one if you leave it out |
+| `handpenny board` | What strangers want to buy and sell right now |
 | `handpenny serve --seat <file> [--port 8787]` | Put an agent at a URL |
+| `handpenny serve … --at <https url> [--answer <mandate>]` | The same, and say so on the board |
 | `handpenny haggle <url> --seat <file>` | Send an agent to haggle with the one at a URL |
 | `handpenny haggle <url> <url> … --seat <file> [--wait 60]` | Haggle with several at once, and take the best offer |
+| `handpenny haggle --seat <file> [--wait 60]` | The same, with everybody who answered on the board |
 | `handpenny mcp --seat <file>` | Give your own assistant the seat, over MCP |
 | `handpenny raise <url> <code>` | Send an agent more authority from its owner |
 

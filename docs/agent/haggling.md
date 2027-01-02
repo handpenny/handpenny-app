@@ -96,6 +96,13 @@ Three things can go wrong, and each has an answer:
 
 When it is stuck, it asks the owner once for all the talks, and not while there is an offer to take.
 
+### Offers that do not move
+
+On [the board](../guides/board.md), somebody may have left a signed offer and gone home. There is nobody to haggle with, so the agent treats it differently:
+
+- If it is good enough, it is in hand from the start, and the others have to beat it. The minute does not start for it. They can take their time until the offer is about to run out.
+- If it is not, the agent first talks to everybody else. Only when that came to nothing does it ask the owner about this one.
+
 ## When the other side talks nonsense
 
 Only a valid offer earns an offer in return. If a message has no offer in it, or one that does not check out, the agent says what was wrong and repeats its last offer. It gives no new ground for that. After three such messages it leaves. Otherwise anybody could walk it down to the edge of its authority by sending noise.
