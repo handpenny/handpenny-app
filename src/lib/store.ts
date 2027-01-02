@@ -15,6 +15,8 @@ export interface KeptMandate {
   plan: Plan;
   /** How far the agent has been allowed to go. */
   edge: Numbers;
+  /** The mandate it was opened to answer. */
+  answers?: number;
 }
 
 interface Kept {
