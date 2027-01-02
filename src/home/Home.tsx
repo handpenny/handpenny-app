@@ -35,12 +35,18 @@ function Use() {
         <div>
           <h3>From this site</h3>
           <p>
-            Say what you want to buy or sell, seal your limits, and send the other side a link. You
-            can send your agent to one seller or to several at once, or make offers by hand.
+            Say what you want to buy or sell, seal your limits, and send the other side a link. Or
+            put it on the board, where strangers can answer. Your agent can talk to several of them
+            at once, and you can make offers by hand.
           </p>
-          <a className="button main" href={link(["open"])}>
-            Open a mandate
-          </a>
+          <div className="buttons">
+            <a className="button main" href={link(["open"])}>
+              Open a mandate
+            </a>
+            <a className="button" href={link(["board"])}>
+              See the board
+            </a>
+          </div>
         </div>
         <div>
           <h3>In a terminal</h3>
@@ -93,8 +99,8 @@ function Trust() {
         </dd>
         <dt>What everyone can see</dt>
         <dd>
-          That you opened a mandate, and what was agreed in the end. Offers are seen by the other
-          side. Your limits are seen by nobody.
+          That you opened a mandate, what was agreed in the end, and all that you put on the board.
+          Other offers are seen by the other side. Your limits are seen by nobody.
         </dd>
         <dt>The goods</dt>
         <dd>

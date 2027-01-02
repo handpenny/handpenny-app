@@ -7,19 +7,26 @@ import { Waiting } from "./parts.tsx";
 
 const same = (a: Uint8Array, b: Uint8Array) => a.every((byte, i) => byte === b[i]);
 
-export function Join({ id, brief }: { id: number; brief: string | null }) {
+/** `sent` is the description in a link that its owner sent. On the board it is there to read. */
+export function Join({ id, sent }: { id: number; sent: string | null }) {
   const { data, error } = useLoad(async () => {
     const mandate = await handpenny.mandate(id);
     if (!mandate) throw new Error(`there is no mandate ${id}`);
-    return { mandate, token: await handpenny.token(mandate.table.token) };
+    const [token, notice] = await Promise.all([
+      handpenny.token(mandate.table.token),
+      sent ? undefined : handpenny.notice(id),
+    ]);
+    return { mandate, token, brief: sent || notice?.words };
   }, `join ${id}`);
   if (!data) return <Waiting error={error} what={`mandate ${id}`} />;
 
-  const { mandate, token } = data;
+  const { mandate, token, brief } = data;
   const problem = () => {
-    if (!brief) return "This link has lost its description. Ask for it again.";
+    if (!brief) {
+      return "This link has no description, and there is none on the board. Ask its owner for the whole link.";
+    }
     if (!same(hashText(brief), mandate.table.brief)) {
-      return "The description in this link is not the one on the chain. Do not use it.";
+      return "This description is not the one that was sealed on the chain. Do not use it.";
     }
     if (mandate.state.kind !== "open") return "This mandate was already used or closed.";
     if (mandate.expiresAt * 1000 < Date.now()) return "This mandate has expired.";

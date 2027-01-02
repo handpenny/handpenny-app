@@ -8,6 +8,7 @@ import { Notice } from "./ui/Notice.tsx";
 const Pages = lazy(() => import("./pages/index.tsx"));
 
 const TABS = [
+  ["board", "The board"],
   ["open", "Open a mandate"],
   ["yours", "Yours"],
   ["chain", "On the chain"],

@@ -1,6 +1,7 @@
 /** Every page except the home page. They need the Stellar SDK, so they load when they are opened. */
 import { type Route, useRoute } from "../lib/router.ts";
 import { BargainPage } from "./Bargain.tsx";
+import { Board } from "./Board.tsx";
 import { Chain } from "./Chain.tsx";
 import { Join } from "./Join.tsx";
 import { MandatePage } from "./Mandate.tsx";
@@ -30,7 +31,7 @@ function pick({ path, query }: Route) {
         </>
       );
     case "join":
-      if (id) return <Join key={id} id={id} brief={query.get("brief")} />;
+      if (id) return <Join key={id} id={id} sent={query.get("brief")} />;
       break;
     case "mandate":
       if (id) return <MandatePage key={id} id={id} other={query.get("with")} />;
@@ -41,6 +42,8 @@ function pick({ path, query }: Route) {
     case "offer":
       if (what) return <OfferPage key={what} code={what} />;
       break;
+    case "board":
+      return <Board />;
     case "chain":
       return <Chain />;
     case "yours":
