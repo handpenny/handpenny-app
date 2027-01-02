@@ -5,6 +5,8 @@
 import {
   approach,
   clean,
+  goTo,
+  type Other,
   type Request,
   type Speaker,
   seatFile,
@@ -14,8 +16,10 @@ import {
 import {
   Authority,
   decodeOffer,
+  type Listing,
   type Mandate,
   type Numbers,
+  readReach,
   type Side,
   secretFromJson,
 } from "@handpenny/sdk";
@@ -24,10 +28,10 @@ import { keptFrom } from "./addresses.ts";
 import { handpenny } from "./chain.ts";
 import { announce } from "./news.ts";
 import { type KeptMandate, keepMandate, keptMandate } from "./store.ts";
-import { sayError } from "./words.ts";
+import { inside, sayError } from "./words.ts";
 
-/** Another agent that can bargain with ours. */
-export type Stall = Awaited<ReturnType<typeof approach>>;
+/** Another agent that can bargain with ours, or an offer that somebody left on the board. */
+export type Stall = Other;
 
 /** Somebody said something. `who` is the mandate of the other agent. */
 export interface Heard {
@@ -91,27 +95,51 @@ addEventListener("beforeunload", (event) => {
 const ALLOW =
   "If an agent is running there, your browser may be keeping this site from it. Allow the site to reach this computer, and try again.";
 
-/** See who is at each address. Gives a talk, or the reason why there cannot be one. */
+/** Somebody we looked for, and a way to bargain with them, or the reason why there is none. */
+export interface Visit {
+  /** The address that somebody typed, or the mandate that is on the board. */
+  where: string;
+  /** Where their agent is, if they have one. */
+  url?: string;
+  stall?: Stall;
+  problem?: string;
+}
+
+/** See who is at each address, and what the ones on the board have for us. */
 export async function visit(
   mandate: Mandate,
   urls: string[],
-): Promise<{ url: string; stall?: Stall; problem?: string }[]> {
-  const found = await Promise.allSettled(
-    urls.map((url) => approach({ chain: handpenny, mine: mandate }, url)),
-  );
-  const kept = await Promise.all(urls.map((url) => keptFrom(url)));
+  onBoard: Listing[] = [],
+): Promise<Visit[]> {
+  const seat = { chain: handpenny, mine: mandate };
+  const [there, board, kept] = await Promise.all([
+    Promise.allSettled(urls.map((url) => approach(seat, url))),
+    Promise.allSettled(onBoard.map((listing) => goTo(seat, listing))),
+    Promise.all(urls.map((url) => keptFrom(url))),
+  ]);
   const seen = new Set<number>();
-  return found.map((answer, i) => {
-    const url = urls[i] ?? "";
+  const visits = there.map((answer, i): Visit => {
+    const where = urls[i] ?? "";
     if (answer.status === "rejected") {
       const problem = clean(sayError(answer.reason));
-      return { url, problem: kept[i] ? `${problem}. ${ALLOW}` : problem };
+      return { where, problem: kept[i] ? `${problem}. ${ALLOW}` : problem };
     }
     const { id } = answer.value.theirs;
-    if (seen.has(id)) return { url, problem: `Mandate ${id} is in this list already` };
+    if (seen.has(id)) return { where, problem: `Mandate ${id} is in this list already` };
     seen.add(id);
-    return { url, stall: answer.value };
+    return { where, url: where, stall: answer.value };
   });
+  for (const [i, answer] of board.entries()) {
+    const listing = onBoard[i];
+    // Somebody may have typed their address as well.
+    if (!listing || seen.has(listing.mandate.id)) continue;
+    const where = `mandate ${listing.mandate.id}`;
+    const reach = readReach(listing.notice.reach);
+    const url = reach?.kind === "agent" ? { url: reach.url } : {};
+    if (answer.status === "fulfilled") visits.push({ where, ...url, stall: answer.value });
+    else visits.push({ where, ...url, problem: clean(sayError(answer.reason)) });
+  }
+  return visits;
 }
 
 /** Send the agent to all of them. The page follows it with `useErrand`. */
@@ -137,6 +165,10 @@ export function send(mandate: Mandate, mine: KeptMandate, stalls: Stall[], speak
     const now = keptMandate(id)?.edge;
     if (now && past(now)) return Authority.grant(secret, now);
     if (!past(secret.limits)) return undefined;
+    // An offer on the board does not move, so there is no point in asking about one past
+    // the limits. The contract would refuse it.
+    const { left, theirs: wanted } = request;
+    if (left === 0 && !inside(side, secret.limits, wanted)) return undefined;
     const answer = await new Promise<Numbers | undefined>((resolve) => {
       running.reply = resolve;
       set({ question: { ...request, who: theirs.id } });

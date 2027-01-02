@@ -1171,7 +1171,7 @@ section {
 .narrow h3 {
   font-size: 1.15rem;
 }
-.narrow form + h3 {
+.narrow :is(form, .snippet) + h3 {
   margin-top: 1rem;
 }
 .narrow .form {
@@ -1312,6 +1312,26 @@ details > summary {
 .list span {
   color: var(--soft);
   overflow-wrap: anywhere;
+}
+
+/* What strangers wrote can be long. The page of the mandate has all of it. */
+.notices a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.notices span a {
+  display: inline;
+}
+.notices b {
+  font-size: 0.875rem;
+  color: var(--link);
+}
+.notices .sell b {
+  color: var(--sell);
 }
 
 .scroll {

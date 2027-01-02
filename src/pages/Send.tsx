@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { SpeakerChoice } from "../demo/state.ts";
 import { ready, SpeakerPicker } from "../home/Speaker.tsx";
 import { readAddresses } from "../lib/addresses.ts";
+import type { Other } from "../lib/board.ts";
 import { terms, useWork } from "../lib/chain.ts";
 import {
   answer,
@@ -12,12 +13,13 @@ import {
   type Question,
   type Stall,
   send,
+  type Visit,
   visit,
 } from "../lib/errand.ts";
 import { link } from "../lib/router.ts";
 import { speakerFor } from "../lib/speaker.ts";
 import type { KeptMandate } from "../lib/store.ts";
-import { partWay, plural } from "../lib/words.ts";
+import { partWay, plural, upTo } from "../lib/words.ts";
 import { Busy, Trouble } from "../ui/bits.tsx";
 import { Said } from "../ui/Said.tsx";
 import { Work } from "./parts.tsx";
@@ -28,30 +30,51 @@ interface Props {
   mine: KeptMandate;
 }
 
-/** Where are they, and who is there? */
-export function Send({ mandate, mine }: Props) {
+/** Where are they, and who is there? `others` are on the board for us. */
+export function Send({ mandate, token, mine, others }: Props & { others: Other[] }) {
   const [text, setText] = useState("");
-  const [found, setFound] = useState<Awaited<ReturnType<typeof visit>>>();
+  const [withBoard, setWithBoard] = useState(true);
+  const [found, setFound] = useState<Visit[]>();
   const [choice, setChoice] = useState<SpeakerChoice>({ kind: "template" });
   const { busy, error, run } = useWork();
   const other = mandate.side === "buy" ? "seller" : "buyer";
+  const useful = others.filter(({ way }) => way.kind !== "nothing");
+  const board = withBoard ? useful.map(({ listing }) => listing) : [];
   const stalls = (found ?? []).flatMap(({ stall }): Stall[] => (stall ? [stall] : []));
   const look = (event: FormEvent) => {
     event.preventDefault();
     setFound(undefined);
-    void run("Asking who is there", async () =>
-      setFound(await visit(mandate, readAddresses(text))),
-    );
+    void run("Asking who is there", async () => {
+      // Those on the board are enough. Without them there has to be an address.
+      const typed = board.length > 0 && text.trim() === "" ? [] : readAddresses(text);
+      setFound(await visit(mandate, typed, board));
+    });
   };
   const go = () =>
     run("Sending your agent", async () => send(mandate, mine, stalls, await speakerFor(choice)));
   return (
     <form onSubmit={look}>
+      {useful.length > 0 && (
+        <label className="pick">
+          <input
+            type="checkbox"
+            checked={withBoard}
+            onChange={(event) => {
+              setWithBoard(event.target.checked);
+              setFound(undefined);
+            }}
+          />
+          <span>
+            Go to {useful.length === 1 ? "the one" : `all ${useful.length}`} on the board
+            <small>{useful.map(({ listing }) => `Mandate ${listing.mandate.id}`).join(", ")}</small>
+          </span>
+        </label>
+      )}
       <label className="field">
         Where is the {other}’s agent?
         <textarea
           rows={2}
-          required
+          required={board.length === 0}
           autoCapitalize="none"
           autoComplete="off"
           spellCheck={false}
@@ -70,15 +93,25 @@ export function Send({ mandate, mine }: Props) {
       </label>
       {found && (
         <ul className="found">
-          {found.map(({ url, stall, problem }) => (
-            <li key={url}>
+          {found.map(({ where, url, stall, problem }) => (
+            <li key={where}>
               {stall ? (
                 <>
                   <a href={link(["mandate", String(stall.theirs.id)])}>Mandate {stall.theirs.id}</a>{" "}
-                  {stall.theirs.side === "buy" ? "buys" : "sells"} exactly this. <code>{url}</code>
+                  {stall.theirs.side === "buy" ? "buys" : "sells"} exactly this
+                  {"offer" in stall ? (
+                    <>, and left an offer: {terms(stall.offer.terms, mandate.table.step, token)}.</>
+                  ) : (
+                    <>
+                      . <code>{url}</code>
+                    </>
+                  )}
                 </>
               ) : (
-                <Trouble>{problem}</Trouble>
+                <Trouble>
+                  {where.startsWith("mandate") && `We cannot bargain with ${where}. `}
+                  {problem}
+                </Trouble>
               )}
             </li>
           ))}
@@ -191,7 +224,9 @@ function Ask({ question, mandate, token, mine }: Props & { question: Question })
   const { who, theirs, edge, left } = question;
   const { limits } = mine.secret;
   const words = (numbers: Numbers) => terms(numbers, mandate.table.step, token);
-  const further = partWay(edge, limits, 0.5);
+  // An offer on the board does not move. Going further than that gives something away for nothing.
+  const fixed = left === 0;
+  const further = fixed ? upTo(mandate.side, edge, theirs) : partWay(edge, limits, 0.5);
   const some = words(further) !== words(edge);
   return (
     <section className="card ask" aria-label="Your agent asks for more room">
@@ -205,8 +240,10 @@ function Ask({ question, mandate, token, mine }: Props & { question: Question })
         <dd>{words(limits)}</dd>
       </dl>
       <p>
-        It has {plural(left, "offer")} left, and does not know your limits. What you allow now
-        cannot be taken back.
+        {fixed
+          ? "This is the signed offer on the board, so there is nothing to haggle about. Your agent takes it if you let it go that far."
+          : `It has ${plural(left, "offer")} left, and does not know your limits.`}{" "}
+        What you allow now cannot be taken back.
       </p>
       <div className="buttons">
         {some && (
@@ -214,13 +251,15 @@ function Ask({ question, mandate, token, mine }: Props & { question: Question })
             Up to {words(further)}
           </button>
         )}
-        <button
-          type="button"
-          className={some ? "" : "main"}
-          onClick={() => answer(mandate.id, limits)}
-        >
-          Up to my limits
-        </button>
+        {!fixed && (
+          <button
+            type="button"
+            className={some ? "" : "main"}
+            onClick={() => answer(mandate.id, limits)}
+          >
+            Up to my limits
+          </button>
+        )}
         <button type="button" onClick={() => answer(mandate.id)}>
           No
         </button>

@@ -18,7 +18,7 @@ import { handpenny, useWork } from "../lib/chain.ts";
 import { go, link } from "../lib/router.ts";
 import { connectWallet, newTestAccount } from "../lib/signers.ts";
 import { keepMandate } from "../lib/store.ts";
-import { partWay } from "../lib/words.ts";
+import { partWay, visible } from "../lib/words.ts";
 import { limitLabels, NumberFields, readTyped, TableFacts, type Typed, Work } from "./parts.tsx";
 
 const DAY = 86_400;
@@ -124,6 +124,7 @@ export function Open({ invitation, startWith }: { invitation?: Invitation; start
         brief: words,
         plan,
         edge,
+        ...(given ? { answers: given.id } : {}),
       });
       go(link(["mandate", String(id)], given ? { with: String(given.id) } : {}));
     });
@@ -135,7 +136,7 @@ export function Open({ invitation, startWith }: { invitation?: Invitation; start
       {invitation && given ? (
         <section>
           <h2>What it is about</h2>
-          <p className="brief">{invitation.brief}</p>
+          <p className="brief">{visible(invitation.brief)}</p>
           <TableFacts mandate={given} token={invitation.token} />
         </section>
       ) : (
@@ -164,8 +165,8 @@ export function Open({ invitation, startWith }: { invitation?: Invitation; start
               placeholder="40 stacking chairs, black, steel frame, new. Delivered to …"
             />
             <small>
-              Only a hash of this goes on the chain. The other side needs the same words, and the
-              link you send them has them.
+              Only a hash of this goes on the chain, unless you put it on the board later. The other
+              side needs the same words, and the link you send them has them.
             </small>
           </label>
         </>

@@ -4,21 +4,24 @@ import {
   Authority,
   encodeAuthority,
   encodeOffer,
-  keypairSigner,
+  isLive,
   type Mandate,
   PastLimit,
   secretFromJson,
   type TokenInfo,
 } from "@handpenny/sdk";
-import { Keypair } from "@stellar/stellar-sdk";
 import { type FormEvent, useState } from "react";
-import { handpenny, ledgerIn, terms, useLoad, useWork } from "../lib/chain.ts";
+import { agentOf } from "../lib/agent.ts";
+import { type ForUs, type Other, useBoard } from "../lib/board.ts";
+import { handpenny, ledgerIn, terms, useEvery, useLoad, useWork } from "../lib/chain.ts";
 import { type Errand, useErrand } from "../lib/errand.ts";
 import { AGENT_PACKAGE } from "../lib/links.ts";
 import { link, shareable } from "../lib/router.ts";
 import { signerFor } from "../lib/signers.ts";
 import { download, type KeptMandate, keepMandate, useKept } from "../lib/store.ts";
+import { visible } from "../lib/words.ts";
 import { Copy, OnChain, Snippet } from "../ui/bits.tsx";
+import { Answers, LeaveOffer, Left, PutUp } from "./OnBoard.tsx";
 import {
   limitLabels,
   NumberFields,
@@ -36,18 +39,30 @@ import { Out, Send } from "./Send.tsx";
 const HOUR = 3600;
 
 export function MandatePage({ id, other }: { id: number; other: string | null }) {
-  const { data, error, reload } = useLoad(async () => {
+  const mine = useKept().mandates.find((each) => each.id === id);
+  const { data, error, reload, refresh } = useLoad(async () => {
     const mandate = await handpenny.mandate(id);
     if (!mandate) throw new Error(`there is no mandate ${id}. It may have ended long ago`);
-    return { mandate, token: await handpenny.token(mandate.table.token) };
+    const [token, notice] = await Promise.all([
+      handpenny.token(mandate.table.token),
+      // The words are only on the chain if somebody put them on the board.
+      mine ? undefined : handpenny.notice(id),
+    ]);
+    return { mandate, token, notice: notice?.answers === undefined ? notice : undefined };
   }, `mandate ${id}`);
-  const mine = useKept().mandates.find((each) => each.id === id);
   const errand = useErrand(id);
+  // Somebody may take our offer while we look at this page.
+  useEvery(20, () => {
+    if (mine && data?.mandate.state.kind === "open" && (!errand || errand.end)) void refresh();
+  });
   if (!data) return <Waiting error={error} what={`mandate ${id}`} />;
 
-  const { mandate, token } = data;
+  const { mandate, token, notice } = data;
   const { state, side } = mandate;
   const open = state.kind === "open" && mandate.expiresAt * 1000 > Date.now();
+  const words = notice && isLive({ notice, mandate }, Date.now() / 1000) ? notice.words : undefined;
+  // Older ones do not know which mandate they answer, and the link they came from does.
+  const answering = mine?.answers ?? (Number(other) || undefined);
   return (
     <>
       <header className="page">
@@ -58,6 +73,7 @@ export function MandatePage({ id, other }: { id: number; other: string | null })
           Mandate {id}: {side === "buy" ? "someone is buying" : "someone is selling"}
         </h1>
         {mine && <p className="brief">{mine.brief}</p>}
+        {words && <p className="brief">{visible(words)}</p>}
       </header>
       {state.kind === "struck" && (
         <p className="next">
@@ -70,7 +86,7 @@ export function MandatePage({ id, other }: { id: number; other: string | null })
           mandate={mandate}
           token={token}
           mine={mine}
-          other={other}
+          answering={answering}
           errand={errand}
           reload={reload}
         />
@@ -78,7 +94,14 @@ export function MandatePage({ id, other }: { id: number; other: string | null })
       {mine && !open && errand && (
         <Out mandate={mandate} token={token} mine={mine} errand={errand} reload={reload} />
       )}
-      {!mine && open && (
+      {words && (
+        <div className="buttons">
+          <a className="button main" href={link(["join", String(id)])}>
+            Answer it
+          </a>
+        </div>
+      )}
+      {!mine && open && !words && (
         <p>
           To answer it you need the link its owner sends you. Only the hash of the description is on
           the chain, and the link has the words.
@@ -118,18 +141,26 @@ interface OwnerProps {
 }
 
 function Owner({
-  other,
+  answering,
   errand,
   reload,
   ...props
 }: OwnerProps & {
-  other: string | null;
+  /** The mandate that this one was opened to answer. */
+  answering: number | undefined;
   errand: Errand | undefined;
   reload: () => Promise<void>;
 }) {
   const { mandate, token, mine } = props;
   const { step } = mandate.table;
   const { busy, error, run } = useWork();
+  const { board, error: unread, reload: lookAgain } = useBoard(mandate, answering);
+  const others = board?.others ?? [];
+  const answered = others.filter(({ listing }) => listing.notice.answers === mandate.id);
+  const posted = board?.ours !== undefined && board.ours.answers === undefined;
+  const offer = (
+    <MakeOffer {...props} answering={answering} ours={board?.ours} reload={lookAgain} />
+  );
   const invite = shareable(link(["join", String(mandate.id)], { brief: mine.brief }));
   return (
     <>
@@ -142,17 +173,22 @@ function Owner({
           <dd>{terms(mine.edge, step, token)}</dd>
         </dl>
       </section>
-      {!other && (
+      {answering === undefined ? (
         <section>
           <h2>1. Invite the other side</h2>
           <p>They open this link, seal limits of their own, and name their agent.</p>
           <Snippet text={invite} label="Copy the link" />
+          <PutUp {...props} board={board} reload={lookAgain} />
+          <Work error={unread} />
         </section>
+      ) : (
+        offer
       )}
+      {(posted || answered.length > 0) && <Answers {...props} others={answered} />}
       {errand && <Out {...props} errand={errand} reload={reload} />}
-      {(!errand || errand.end) && <Agent {...props} />}
+      {(!errand || errand.end) && <Agent {...props} answering={answering} others={others} />}
       <Further {...props} />
-      <MakeOffer {...props} other={other} />
+      {answering === undefined && offer}
       <section>
         <h2>Changed your mind?</h2>
         <p>Closing the mandate also cancels every offer your agent has signed.</p>
@@ -177,7 +213,11 @@ function Owner({
 }
 
 /** Hand the agent its seat. */
-function Agent(props: OwnerProps) {
+function Agent({
+  answering,
+  others,
+  ...props
+}: OwnerProps & { answering: number | undefined; others: Other[] }) {
   const { mandate, mine } = props;
   const name = `${mandate.side === "buy" ? "buyer" : "seller"}-${mandate.id}.json`;
   const command = (rest: string) => `npx --yes --package=${AGENT_PACKAGE} handpenny ${rest}`;
@@ -204,9 +244,9 @@ function Agent(props: OwnerProps) {
   };
   return (
     <section>
-      <h2>2. Send your agent</h2>
+      <h2>2. {answering === undefined ? "Send" : "Or send"} your agent</h2>
       <p>It runs in this tab. It asks you here when it wants to go further than you allowed.</p>
-      <Send {...props} />
+      <Send {...props} others={others} />
       <h3>Or run it somewhere else</h3>
       <p>
         The seat file is all an agent needs: its key, how far it may go today, and how to bargain.
@@ -220,10 +260,15 @@ function Agent(props: OwnerProps) {
       <details>
         <summary>Put it at a URL, where the other side’s agent can find it</summary>
         <Snippet text={command(`serve --seat ${name}`)} />
+        <p>If others can reach it at an https address, add that, and the board says where it is:</p>
+        <Snippet
+          text={`--at https://your-address.example${answering === undefined ? "" : ` --answer ${answering}`}`}
+        />
       </details>
       <details>
         <summary>Send it to the other side’s agent</summary>
         <Snippet text={command(`haggle https://their-agent.example --seat ${name}`)} />
+        <p>Without an address it goes to everybody who answered you on the board.</p>
       </details>
       <details>
         <summary>Give the seat to your own assistant, over MCP</summary>
@@ -277,13 +322,24 @@ function Further({ mandate, token, mine }: OwnerProps) {
   );
 }
 
-/** Sign an offer by hand, and send it as a link. */
-function MakeOffer({ mandate, token, mine, other }: OwnerProps & { other: string | null }) {
+/** Sign an offer by hand, and send it as a link or leave it on the board. */
+function MakeOffer({
+  mandate,
+  token,
+  mine,
+  answering,
+  ours,
+  reload,
+}: OwnerProps & {
+  answering: number | undefined;
+  ours: ForUs["ours"];
+  reload: () => Promise<void>;
+}) {
   const { step } = mandate.table;
-  const [partner, setPartner] = useState(other ?? "");
+  const [partner, setPartner] = useState(String(answering ?? ""));
   const [value, setValue] = useState(() => typed(mine.plan.hope, step, token));
   const [hours, setHours] = useState("24");
-  const [offer, setOffer] = useState<string>();
+  const [offer, setOffer] = useState<{ code: string; to: number }>();
   const { busy, error, run } = useWork();
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -303,17 +359,18 @@ function MakeOffer({ mandate, token, mine, other }: OwnerProps & { other: string
       const [buy, sell] = mandate.side === "buy" ? [mandate.id, id] : [id, mandate.id];
       const clock = await handpenny.clock();
       const signed = await handpenny.offer(
-        keypairSigner(Keypair.fromSecret(mine.agentKey)),
+        agentOf(mine),
         { buy, sell, ...numbers },
         authority,
         ledgerIn(clock, Number(hours) * HOUR),
       );
-      setOffer(shareable(link(["offer", encodeOffer(signed)])));
+      setOffer({ code: encodeOffer(signed), to: id });
     });
   };
+  const address = offer && shareable(link(["offer", offer.code]));
   return (
     <section>
-      <h2>Or make an offer yourself</h2>
+      <h2>{answering === undefined ? "Or make" : "1. Make"} an offer yourself</h2>
       <p>It is signed with your agent’s key. Whoever it is for can strike it until it runs out.</p>
       <form onSubmit={submit}>
         <div className="grid">
@@ -348,13 +405,27 @@ function MakeOffer({ mandate, token, mine, other }: OwnerProps & { other: string
           </button>
         </div>
       </form>
-      {offer && (
-        <div className="snippet">
-          <span>
-            Your offer is ready. <a href={offer}>Look at it</a>, or send the link.
-          </span>
-          <Copy text={offer} label="Copy the link" />
-        </div>
+      {offer && address && (
+        <>
+          <div className="snippet">
+            <span>
+              Your offer is ready. <a href={address}>Look at it</a>, or send the link.
+            </span>
+            <Copy text={address} label="Copy the link" />
+          </div>
+          <LeaveOffer
+            mine={mine}
+            code={offer.code}
+            to={offer.to}
+            onLeft={async () => {
+              await reload();
+              setOffer(undefined);
+            }}
+          />
+        </>
+      )}
+      {ours?.answers !== undefined && (
+        <Left mandate={mandate} token={token} mine={mine} ours={ours} reload={reload} />
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 /** Pieces that several pages share. */
+import { isKnown } from "@handpenny/agent";
 import type { Mandate, Numbers, Side, TokenInfo } from "@handpenny/sdk";
 import type { ReactNode } from "react";
 import { money, priceSteps } from "../lib/chain.ts";
@@ -68,6 +69,17 @@ export function NumberFields({
   );
 }
 
+/** What a bargain is paid in. Anybody can make a token and call it XLM, so say which one it is. */
+export function Token({ token }: { token: TokenInfo }) {
+  if (isKnown(token)) return token.symbol;
+  return (
+    <>
+      a token that calls itself “{token.symbol}” (<OnChain kind="contract" id={token.address} />
+      ). Anybody can make one, so look at it first
+    </>
+  );
+}
+
 /** What both owners agreed on before their agents sit down. */
 export function TableFacts({
   mandate: { table, onlyWith, expiresAt },
@@ -82,7 +94,7 @@ export function TableFacts({
     <dl className="facts">
       <dt>Paid in</dt>
       <dd>
-        {token.symbol} <OnChain kind="contract" id={table.token} />
+        <Token token={token} /> {isKnown(token) && <OnChain kind="contract" id={table.token} />}
       </dd>
       <dt>Prices go in steps of</dt>
       <dd>{money(table.step, token)}</dd>
