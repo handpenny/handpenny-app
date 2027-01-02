@@ -59,15 +59,15 @@ Mandates and bargains live in one contract. Two people can only meet if they use
 
 ## Keep it alive
 
-Stellar charges rent for everything that is stored. Users pay for their own mandates and bargains when they make them. Somebody has to pay for the contract itself.
+Stellar charges rent for everything that is stored. Users pay for their own mandates and bargains when they make them. Somebody has to pay for the two contracts themselves.
 
 ```sh
 scripts/keep-alive.sh testnet my-name 120
 ```
 
-That pays 120 days ahead, which costs about 60 test XLM. A [workflow](https://github.com/handpenny/handpenny-contracts/blob/main/.github/workflows/rent.yml) does it twice a month for the contract on testnet.
+That pays 120 days ahead for both, which costs about 85 test XLM: 60 for the contract and 25 for the [board](board.md). A [workflow](https://github.com/handpenny/handpenny-contracts/blob/main/.github/workflows/rent.yml) does it twice a month on testnet.
 
-If nobody pays, nothing is lost. The contract is put away, and the next person who uses it pays to bring it back.
+If nobody pays, nothing is lost. A contract is put away then, and the next person who uses it pays to bring it back.
 
 ## The test network starts over
 
