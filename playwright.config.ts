@@ -16,7 +16,9 @@ export default defineConfig({
   // A strike needs two or three ledgers, and a ledger takes five seconds.
   timeout: 240_000,
   expect: { timeout: 60_000 },
-  workers: 1,
+  // Each test makes its own accounts, and its agents have ports of their own.
+  workers: 2,
+  fullyParallel: true,
   // The public test network is sometimes busy. That is not what is tested here.
   retries: CI ? 2 : 0,
   reporter: CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",

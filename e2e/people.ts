@@ -72,19 +72,23 @@ export async function sitDown(buyer: Page, seller: Page, share = "0.5") {
   return { buy, sell: await join(seller, link, share) };
 }
 
-/** The seller signs an offer by hand, and the buyer takes it. Ends on the bargain's page. */
-export async function dealByHand(buyer: Page, seller: Page) {
-  const ids = await sitDown(buyer, seller);
+/** The seller signs an offer for mandate `buy`, and gets a link to it. */
+export async function signOffer(seller: Page, buy: number, price: string) {
   const form = seller.locator("section", { hasText: "make an offer yourself" });
-  await expect(form.getByLabel("Their mandate number")).toHaveValue(String(ids.buy));
-  await form.getByLabel("Price").fill("130");
+  await expect(form.getByLabel("Their mandate number")).toHaveValue(String(buy));
+  await form.getByLabel("Price").fill(price);
   await form.getByLabel("Up front").fill("25");
   await form.getByLabel("Days to deliver").fill("14");
   await form.getByRole("button", { name: "Sign the offer" }).click();
   const offer = form.getByRole("link", { name: "Look at it" });
   await expect(offer).toBeVisible();
+  return (await offer.getAttribute("href")) ?? "";
+}
 
-  await buyer.goto((await offer.getAttribute("href")) ?? "");
+/** The seller signs an offer by hand, and the buyer takes it. Ends on the bargain's page. */
+export async function dealByHand(buyer: Page, seller: Page) {
+  const ids = await sitDown(buyer, seller);
+  await buyer.goto(await signOffer(seller, ids.buy, "130"));
   await expect(buyer.getByText("signed and valid")).toBeVisible();
   await accessible(buyer);
   await buyer.getByRole("button", { name: "Take this offer" }).click();
