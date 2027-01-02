@@ -9,10 +9,10 @@ import {
   split,
 } from "@handpenny/sdk";
 import { Keypair } from "@stellar/stellar-sdk";
-import { handpenny, money, terms, useLoad, useWork } from "../lib/chain.ts";
+import { handpenny, LEDGER_SECS, money, terms, useLoad, useWork } from "../lib/chain.ts";
 import { go, link } from "../lib/router.ts";
 import { useKept } from "../lib/store.ts";
-import { duration } from "../lib/words.ts";
+import { roughly } from "../lib/words.ts";
 import { Snippet, Trouble } from "../ui/bits.tsx";
 import { Waiting, Work } from "./parts.tsx";
 
@@ -27,7 +27,7 @@ export function OfferPage({ code }: { code: string }) {
     ]);
     // Everything that can be checked without the buyer's money.
     const check = await handpenny.check(offer).then(
-      (facts) => ({ expires: (facts.expiresLedger - clock.ledger) * 5 }),
+      (facts) => ({ expires: (facts.expiresLedger - clock.ledger) * LEDGER_SECS }),
       (problem: Error) => ({ problem: problem.message }),
     );
     return { offer, token, step: mandate.table.step, check };
@@ -50,8 +50,7 @@ export function OfferPage({ code }: { code: string }) {
       ) : (
         <p>
           The signature is real, it is for these numbers and no others, and it proves that they are
-          inside the limits its owner sealed. It is good for about{" "}
-          {duration(Math.max(60, Math.round(check.expires / 60) * 60))}.
+          inside the limits its owner sealed. It is good for about {roughly(check.expires)}.
         </p>
       )}
       <dl className="facts">

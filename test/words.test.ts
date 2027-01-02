@@ -1,11 +1,15 @@
 import { expect, test } from "vitest";
 import {
   duration,
+  inside,
   inWords,
   partWay,
   plural,
+  roughly,
   sayError,
   short,
+  upTo,
+  visible,
   whereItIs,
 } from "../src/lib/words.ts";
 
@@ -24,6 +28,37 @@ test("durations use the biggest unit that fits", () => {
 test("numbers the way a person would say them", () => {
   expect(inWords({ price: 1385, deposit: 25, days: 1 })).toBe("138.5 XLM, 25% up front, 1 day");
   expect(plural(0, "bargain")).toBe("0 bargains");
+});
+
+test("what is left of an offer is said in whole minutes, hours or days", () => {
+  const cases: [number, string][] = [
+    [3, "1 minute"],
+    [2990, "50 minutes"],
+    [3570, "1 hour"],
+    [86_310, "1 day"],
+    [100_000, "28 hours"],
+    [259_000, "3 days"],
+  ];
+  for (const [seconds, words] of cases) expect(roughly(seconds)).toBe(words);
+});
+
+test("a stranger's words have no characters that nobody sees, and keep their lines", () => {
+  expect(visible("40 chairs\u202e, \u200bnew\u0007\nin Yaba 👍")).toBe(
+    "40 chairs, new\nin Yaba 👍",
+  );
+});
+
+test("the agent is allowed just enough for an offer, and no number goes back", () => {
+  const offer = { price: 1300, deposit: 20, days: 14 };
+  const buyer = { price: 1250, deposit: 25, days: 18 };
+  expect(inside("buy", buyer, offer)).toBe(false);
+  const more = upTo("buy", buyer, offer);
+  expect(more).toEqual({ price: 1300, deposit: 25, days: 18 });
+  expect(inside("buy", more, offer)).toBe(true);
+  // A seller's limits are the least it takes.
+  const seller = { price: 1350, deposit: 15, days: 21 };
+  expect(inside("sell", seller, offer)).toBe(false);
+  expect(upTo("sell", seller, offer)).toEqual({ price: 1300, deposit: 15, days: 14 });
 });
 
 test("part of the way never goes past the first number or the last, on either side", () => {

@@ -15,7 +15,7 @@ import { plural, sayError } from "./words.ts";
 export const handpenny = new Handpenny(TESTNET);
 
 /** Seconds per ledger, to turn "for two days" into a ledger number. */
-const LEDGER_SECS = 5;
+export const LEDGER_SECS = 5;
 export const ledgerIn = (clock: Clock, seconds: number) =>
   clock.ledger + Math.floor(seconds / LEDGER_SECS);
 
@@ -56,8 +56,26 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
   useEffect(() => {
     void reload();
   }, [reload]);
+  /** Load it again without being asked. What is on the screen stays if that fails. */
+  const refresh = useCallback(async () => {
+    const mine = ++turn.current;
+    const data = await latest.current().catch(() => undefined);
+    if (data !== undefined && mine === turn.current) setState({ key, data });
+  }, [key]);
   // Something loaded for another page is not shown here.
-  return state.key === key ? { ...state, reload } : { key, reload };
+  return state.key === key ? { ...state, reload, refresh } : { key, reload, refresh };
+}
+
+/** Do something again and again, while somebody is looking at the page. */
+export function useEvery(seconds: number, work: () => unknown): void {
+  const latest = useRef(work);
+  latest.current = work;
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) void latest.current();
+    }, seconds * 1000);
+    return () => clearInterval(timer);
+  }, [seconds]);
 }
 
 /** Run one thing at a time for a button, and remember what went wrong. */

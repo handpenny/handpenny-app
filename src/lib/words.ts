@@ -12,6 +12,21 @@ export function partWay(from: Numbers, to: Numbers, share: number): Numbers {
   return { price: at("price"), deposit: at("deposit"), days: at("days") };
 }
 
+const FIELDS = ["price", "deposit", "days"] as const;
+
+/** Whether numbers are inside a limit. A buyer's limit is the most, and a seller's the least. */
+export const inside = (side: Side, limit: Numbers, numbers: Numbers): boolean =>
+  FIELDS.every((field) =>
+    side === "buy" ? numbers[field] <= limit[field] : numbers[field] >= limit[field],
+  );
+
+/** As little further than `edge` as it takes to agree to these numbers. */
+export function upTo(side: Side, edge: Numbers, numbers: Numbers): Numbers {
+  const further = side === "buy" ? Math.max : Math.min;
+  const at = (field: keyof Numbers) => further(edge[field], numbers[field]);
+  return { price: at("price"), deposit: at("deposit"), days: at("days") };
+}
+
 /** The parts of a bargain's price, and where each of them is now. */
 export function whereItIs({
   price,
@@ -78,6 +93,15 @@ export function duration(seconds: number): string {
   }
   return seconds > 7200 ? plural(Math.round(seconds / 3600), "hour") : plural(seconds, "second");
 }
+
+/** How long something is still good, in a unit that fits. */
+export function roughly(seconds: number): string {
+  const unit = seconds >= 2 * 86_400 ? 86_400 : seconds >= 7200 ? 3600 : 60;
+  return duration(Math.max(60, Math.round(seconds / unit) * unit));
+}
+
+/** What a stranger wrote, without characters that nobody sees. Some of them turn text around. */
+export const visible = (text: string): string => text.replace(/\p{Cf}|[^\P{Cc}\n]/gu, "");
 
 /** One sentence for a person, from anything that was thrown. */
 export function sayError(error: unknown): string {
