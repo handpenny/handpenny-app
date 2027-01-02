@@ -20,12 +20,15 @@ src/demo/
   state.ts                  what the table shows. No Stellar code, so the page loads fast
   engine.ts                 runs four accounts, two mandates and two agents
   hack.ts                   signs a stolen offer and sends it to the contract
-src/pages/                  Open, Join, Mandate, Offer, Bargain, Chain, Yours
+src/pages/                  Board, Open, Join, Mandate, Offer, Bargain, Chain, Yours
   Send.tsx                  part of Mandate: send the agent out, watch it, answer it
+  OnBoard.tsx               part of Mandate: put it on the board, and see who answered
   parts.tsx                 what several pages share
 src/lib/
   chain.ts                  the one Handpenny client, and hooks for loading and for buttons
   signers.ts                who signs for an owner: a test key or the Varial wallet
+  agent.ts                  the key that this browser made for the agent of a mandate
+  board.ts                  what the board has for one of our mandates, checked
   store.ts                  what this browser keeps for an owner
   errand.ts                 an agent that is out. It goes on while its owner looks at other pages
   news.ts                   what that agent has to tell its owner, for the bar on every page
@@ -45,7 +48,7 @@ film/                       makes the demo video by using the live site
 brand/                      makes the pictures
 ```
 
-The contract lives in `handpenny-contracts`. `@handpenny/sdk` and `@handpenny/agent` live in `handpenny-agent`, and this app installs both from a release of that repository.
+The contracts live in `handpenny-contracts`. `@handpenny/sdk` and `@handpenny/agent` live in `handpenny-agent`, and this app installs both from a release of that repository.
 
 ## Versions
 
@@ -62,6 +65,7 @@ The contract lives in `handpenny-contracts`. `@handpenny/sdk` and `@handpenny/ag
 ## Patterns to follow
 
 - **Read the chain, believe nothing else.** A link can say anything. Decode what is in it, check the signature with the SDK, load the mandate, and show that.
+- **Strangers write on the board.** Show their words with `visible`, name a token with `<Token>`, and let one broken notice never hide the others.
 - **The home page stays light.** Nothing that `Home.tsx` imports may import the Stellar SDK. Types are fine. `engine.ts` is loaded when someone presses the button.
 - **One sentence for every failure.** Throw an `Error` whose message a person can act on. `sayError` and `<Trouble>` show it.
 - **Buttons go through `useWork`**, so that one thing runs at a time and its error has a place.

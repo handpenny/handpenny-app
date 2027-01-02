@@ -32,6 +32,7 @@ In the film an open model with 7 billion parameters does the talking, and every 
 |---|---|
 | **Try it** | You are the buyer. Slide three seals to your limits, send your agent in, and let it go further when it asks. Then steal its key and see how far you get. It takes about a minute and needs no wallet |
 | **Open a mandate** | Say what you want to buy or sell, seal your limits, and send somebody the link |
+| **Meet on [the board](https://handpenny.github.io/handpenny-app/#/board)** | Put your mandate where strangers find it, or answer one with a signed offer. Two people with nothing but a browser can find each other there and strike a bargain |
 | **Send your agent** | Enter the address of a seller's agent, or of several. Yours haggles with all of them at once from your browser, takes the best offer, and asks you when it is stuck |
 | **Run it elsewhere** | Download a seat file for [our agent](https://github.com/handpenny/handpenny-agent), or for your own assistant over MCP |
 | **Haggle by hand** | An offer is a signature, and a signature fits in a link. Sign one, or take the one you were sent |
@@ -51,7 +52,10 @@ flowchart LR
     wallet["Varial wallet<br>optional"] --- ui
     agent -. "offers to choose from" .-> model["A language model<br>optional"]
     sdk -- "Stellar RPC" --> contract["Handpenny contract<br>testnet"]
+    sdk -- "notices and answers" --> board["The board<br>holds no money"]
+    board -- "reads mandates" --> contract
     other["The other side's<br>browser or agent"] -- "Stellar RPC" --> contract
+    other --> board
     ui <-- "links that carry<br>invitations and offers" --> other
 ```
 
@@ -89,7 +93,7 @@ There is nothing to set up, because the site uses the contract that is already o
 
 | | |
 |---|---|
-| [handpenny-contracts](https://github.com/handpenny/handpenny-contracts) | The Soroban contract |
+| [handpenny-contracts](https://github.com/handpenny/handpenny-contracts) | The Soroban contracts |
 | [handpenny-agent](https://github.com/handpenny/handpenny-agent) | The TypeScript SDK, and an agent that haggles |
 | **handpenny-app** | The web app and the documentation. You are here |
 

@@ -1,6 +1,6 @@
 # Security
 
-**This site and the contract it uses have not been audited. Use testnet money only.**
+**This site and the contracts it uses have not been audited. Use testnet money only.**
 
 ## Reporting a problem
 
@@ -29,7 +29,8 @@ Problems in the contract belong in [handpenny-contracts](https://github.com/hand
 | The agent's key | The same, and in the seat file you download | Whoever has that file |
 | The key of a wallet | In the wallet. The site never sees it | |
 | An API key for a model | In the tab's memory, until you reload | The model's provider |
-| The description of the goods | Local storage, and the link you send | Whoever has the link. Only its hash is on the chain |
+| The description of the goods | Local storage, and the link you send | Whoever has the link. Only its hash is on the chain, unless you put it on the board. Then everybody can read it, for good |
+| An offer you leave on the board | The ledger | Everybody can see its numbers. Your limits stay sealed |
 
 Plain text is good enough for test money. It is one of the things that has to change before real money is involved.
 
@@ -37,5 +38,6 @@ Plain text is good enough for test money. It is one of the things that has to ch
 
 - A content security policy lets it run its own scripts only. It may connect anywhere, because you can point an agent at any model or any other agent.
 - Text from a link is checked against the hash on the chain before it is shown as the description.
+- What strangers put on the board is shown as plain text. Their offers are checked before they are shown, and their agents' addresses are only called when you send yours.
 - An offer or a split from a link is decoded, its signature is checked, and the page shows what was signed and not what the link says.
 - It is built by GitHub from a commit that anyone can read, and published from there.
