@@ -9,6 +9,7 @@
 
 * [Buy something](guides/buying.md)
 * [Sell something](guides/selling.md)
+* [Meet on the board](guides/board.md)
 * [When something goes wrong](guides/disputes.md)
 
 ## The protocol
@@ -33,6 +34,7 @@
 ## The contract
 
 * [Functions](contract/reference.md)
+* [The board](contract/board.md)
 * [Errors and events](contract/errors.md)
 * [Deploy your own](contract/deploy.md)
 

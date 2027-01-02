@@ -53,6 +53,17 @@ An agent that uses the SDK never gets this far. Its `Authority` has no slip for 
 | 37 | `NoArbiter` | This bargain has no arbiter. | The owners have to settle |
 | 38 | `BadSplit` | The split must be between zero and the held balance. | It is in token units. `held` is the most it can be |
 
+### The board
+
+[The board](board.md) has four errors of its own. It uses 1 and 6 to 11 as well, and they mean the same there.
+
+| | Name | In words | What to do |
+|---|---|---|---|
+| 40 | `NoSuchNotice` | This mandate is not on the board. | Nothing. It was never there, or was taken down |
+| 41 | `BadWords` | The board only takes the words that were sealed, and 1,000 bytes at most. | Use exactly the text that was hashed for the `brief`. `handpenny.post` takes care of line endings and spaces |
+| 42 | `BadReach` | An answer needs an address or an offer, of 1,000 bytes at most. | An offer has about 700 bytes, so this is probably a long address |
+| 43 | `AlreadyPosted` | This mandate has another notice on the board. Take that down first. | A mandate has one notice. Changing the same one is fine |
+
 ### Errors that are not the contract's
 
 | You see | What it means |
@@ -75,6 +86,13 @@ Each event has its name and the number of its mandate or bargain as topics. That
 | `closed` | `id` | `to_seller`, `to_buyer` | `accept`, `claim`, `reclaim`, `settle`, `arbitrate` |
 
 `closed` says what happened to the balance at the end. The deposit was paid earlier and is in `struck`. If a bargain is paid 100% up front there is no `closed`, because nothing was held.
+
+[The board](board.md) has two events of its own:
+
+| Name | Topics | Data | Sent by |
+|---|---|---|---|
+| `posted` | `mandate`, `answers` | `place` | `post`, `answer` |
+| `taken_down` | `mandate` | | `take_down` |
 
 Watch them from the command line:
 

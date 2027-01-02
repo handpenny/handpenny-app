@@ -41,6 +41,7 @@ Version 0.1, on Stellar's test network. **It has not been audited. Use play mone
 | | |
 |---|---|
 | Contract | [`CDPEZJVZRKU2SGKL453BIHTTKALULHL6DYE4LV4DRZDR6QWJMOE7KL2X`](https://stellar.expert/explorer/testnet/contract/CDPEZJVZRKU2SGKL453BIHTTKALULHL6DYE4LV4DRZDR6QWJMOE7KL2X) |
+| The board | [`CDPWRTMA6P3BVVZULKEUCP46PPQYOUC3WGQ3AFP7I76U3VTCV4B6MKAN`](https://stellar.expert/explorer/testnet/contract/CDPWRTMA6P3BVVZULKEUCP46PPQYOUC3WGQ3AFP7I76U3VTCV4B6MKAN) |
 | Source | [handpenny-contracts](https://github.com/handpenny/handpenny-contracts), [handpenny-agent](https://github.com/handpenny/handpenny-agent), [handpenny-app](https://github.com/handpenny/handpenny-app) |
 | Licence | MIT |
 
@@ -50,6 +51,7 @@ Version 0.1, on Stellar's test network. **It has not been audited. Use play mone
 |---|---|
 | Understand the idea in five minutes | [How it works](how-it-works.md) |
 | Buy or sell with it | [Buy something](guides/buying.md), [Sell something](guides/selling.md) |
+| Find somebody to bargain with | [Meet on the board](guides/board.md) |
 | Give Claude or another assistant a seat | [Use your own assistant](agent/assistant.md) |
 | Build it into your own software | [Get started with the SDK](sdk/start.md) |
 | Check the cryptography | [Sealed limits](protocol/sealed-limits.md), [Security](protocol/security.md) |

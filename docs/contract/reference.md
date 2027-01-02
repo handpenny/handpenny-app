@@ -1,6 +1,6 @@
 # Contract functions
 
-There is one contract. It has no constructor, no admin, no upgrade and no fee, so what you read here is all there is.
+One contract holds the money. It has no constructor, no admin, no upgrade and no fee, so what you read here is all there is. A second one, [the board](board.md), is where strangers meet. It holds nothing.
 
 | | |
 |---|---|

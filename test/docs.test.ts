@@ -34,7 +34,7 @@ test("the first program is the one in the SDK's README, which is run on testnet 
 
 test("no page names an older contract or package", () => {
   const addresses = new Set(everything.match(/\bC[A-Z2-7]{55}\b/g));
-  expect([...addresses].toSorted()).toEqual([TESTNET.contract, XLM].toSorted());
+  expect([...addresses].toSorted()).toEqual([TESTNET.contract, TESTNET.board, XLM].toSorted());
   const packages = new Set(everything.match(/https:\S+\.tgz/g));
   expect([...packages].toSorted()).toEqual([AGENT_PACKAGE, SDK_PACKAGE].toSorted());
 });

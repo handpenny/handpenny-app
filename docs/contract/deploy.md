@@ -14,6 +14,8 @@ stellar contract fetch --network testnet --out-file handpenny.wasm \
 gh attestation verify handpenny.wasm --repo handpenny/handpenny-contracts
 ```
 
+It works the same way for [the board](board.md). Its address is on that page.
+
 **Build it yourself.** You need Docker.
 
 ```sh
@@ -23,7 +25,7 @@ scripts/build.sh
 scripts/compare.sh testnet
 ```
 
-The last line prints both hashes and says whether they are the same.
+The last line prints the hashes of both contracts, and says for each whether it is what is deployed.
 
 ## Deploy
 
@@ -38,9 +40,11 @@ This builds the contract, creates a testnet account called `my-name` with free t
 To deploy the exact bytes of a release, give it the file:
 
 ```sh
-gh release download v0.1.0 --repo handpenny/handpenny-contracts --pattern handpenny.wasm
+gh release download v0.2.0 --repo handpenny/handpenny-contracts --pattern handpenny.wasm
 scripts/deploy.sh testnet my-name handpenny.wasm
 ```
+
+Put `CONTRACT=board` in front to deploy [the board](board.md). It reads the contract that you deployed first, and it writes its address to `deployments/testnet-board.json`.
 
 ## Use it
 
@@ -48,7 +52,7 @@ The address is in two places. Change both.
 
 | | |
 |---|---|
-| `packages/sdk/src/network.ts` in [handpenny-agent](https://github.com/handpenny/handpenny-agent) | `TESTNET.contract`. The SDK and the agent read it from there. In your own code you can pass another `Network` to `new Handpenny(…)` instead |
+| `packages/sdk/src/network.ts` in [handpenny-agent](https://github.com/handpenny/handpenny-agent) | `TESTNET.contract` and `TESTNET.board`. The SDK and the agent read it from there. In your own code you can pass another `Network` to `new Handpenny(…)` instead |
 | `src/lib/links.ts` in [handpenny-app](https://github.com/handpenny/handpenny-app) | `CONTRACT`, for the links on the home page. A test fails if the two are not the same |
 
 Mandates and bargains live in one contract. Two people can only meet if they use the same one.

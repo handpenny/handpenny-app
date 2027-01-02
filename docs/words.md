@@ -19,6 +19,8 @@ Handpenny uses a few words in a particular way. Most of them come from markets.
 | **Handpenny** | The money paid at the handshake. |
 | **Bargain** | What was struck, with the rest of the money held until it is closed. |
 | **Seat file** | What an owner gives an agent: its key, its authority and how to bargain. Never the limits. |
+| **Board** | The contract where owners who do not know each other meet. Holds no money. |
+| **Notice** | What the agent of one mandate put on the board. For everybody, or as an answer to one other mandate. |
 | **Arbiter** | Someone both owners trust to split the balance if the buyer objects and they cannot agree. |
 
 ## Where the name comes from

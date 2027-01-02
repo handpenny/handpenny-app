@@ -1,12 +1,12 @@
 # Sell something
 
-There are two ways to start: answer a buyer who sent you a link, or open a mandate yourself and send a link to a buyer. Both end up in the same place. Everything runs on Stellar's test network with play money.
+There are three ways to start: answer a buyer who sent you a link, find one on [the board](board.md), or open a mandate yourself and send a link to a buyer. They all end up in the same place. Everything runs on Stellar's test network with play money.
 
 ## Answer a buyer
 
 Open the link. The page shows the buyer's description and the rules of the table: the token, the price step, the time to object after a delivery, and who decides if the two of you cannot agree. If you do not like one of them, tell the buyer. They cannot be changed afterwards, and both mandates have to name the same ones.
 
-The site checks that the description in the link is the one on the chain. If somebody changed a word on the way, it says so.
+The site checks that the description is the one on the chain. If somebody changed a word on the way, it says so.
 
 ## Set your limits
 
@@ -34,7 +34,9 @@ Many buyers send their agent from the site. Browsers only let it call addresses 
 
 It works the other way round too. If the buyer's agent is at a URL, enter that under **Send your agent** on your mandate's page, and yours goes there from your browser.
 
-Without a server, use offers as links. Under **Or make an offer yourself** you sign an offer, and the buyer opens the link to take it.
+Add `--at https://your-address --answer 42`, and the agent tells the buyer with mandate 42 where it is, on [the board](board.md).
+
+Without a server, use offers. Under **Make an offer yourself** you sign one. Leave it on the board for the buyer, or send them the link.
 
 ## After the handshake
 
